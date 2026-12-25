@@ -10,6 +10,7 @@ import streamlit as st
 import plotly.graph_objects as go
 import pandas as pd
 import numpy as np
+import matplotlib
 import matplotlib.cm as cm
 import matplotlib.colors as mcolors
 
@@ -51,7 +52,7 @@ if not (PRECOMP / "community_meta.json").exists():
 meta, partition, stats_df, algo_comp, algo_diffusion = load_precomputed()
 
 st.markdown("# 🏘️ Community Detection")
-st.markdown("Comparing **4 algorithms** on the Facebook Social Circles dataset.")
+st.markdown("Comparing **5 algorithms** on the Facebook Social Circles dataset.")
 st.markdown("---")
 
 # ── Algorithm Comparison Bar Chart ──────────────────────────────────────
@@ -118,7 +119,7 @@ if algo_comp and algo_diffusion:
 
 st.markdown("---")
 
-# ── Visual Comparison: 4 algorithms side by side ────────────────────────
+# ── Visual Comparison: algorithms side by side ────────────────────────
 st.markdown("### 🕸️ Network Visualization per Algorithm")
 
 # 2x2 composite image
@@ -152,7 +153,7 @@ for node, cid in partition.items():
 sorted_comms = sorted(comm_sizes.items(), key=lambda x: x[1], reverse=True)
 c_ids = [str(c) for c, _ in sorted_comms]
 c_sizes = [s for _, s in sorted_comms]
-cmap_func = cm.get_cmap("tab20", len(c_ids))
+cmap_func = matplotlib.colormaps["tab20"].resampled(len(c_ids))
 colors = [mcolors.to_hex(cmap_func(i)) for i in range(len(c_ids))]
 
 fig_bar = go.Figure()
@@ -181,8 +182,8 @@ st.download_button(
 
 st.markdown(
     """<div class="info-callout">
-    <strong>🔍 Key Insight:</strong> All 4 algorithms detect similar high-level community structure,
-    but <strong>Louvain</strong> consistently achieves the highest modularity and best
-    intra-community diffusion containment on this dataset.</div>""",
+    <strong>🔍 What this shows:</strong> <strong>Louvain</strong> reaches the highest modularity.
+    Label Propagation has the highest containment, but it also has the largest share of edges inside
+    communities, so this says more about its communities than about how information spreads.</div>""",
     unsafe_allow_html=True,
 )
