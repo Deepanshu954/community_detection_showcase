@@ -1,101 +1,44 @@
-# Community Detection & Information Diffusion — Interactive Showcase
+# Community Detection and Information Diffusion
 
-A comprehensive, interactive showcase of research on **Community Detection in Social Networks using Information Diffusion Models**.
+Which groups form in a social network, and does information stay inside them? This Streamlit app answers both questions for 4,039 Facebook users and 88,234 friendships. It also tests an idea: can simulated information flow help to find better groups?
 
-## 🔬 Overview
+![The 500 best-connected people, colored by community](docs/network.png)
 
-This project explores community structure in the **Facebook Social Circles** dataset (~4,039 nodes, ~88,000 edges) using:
+## Results
 
-- **Louvain algorithm** for community detection (12 communities, Q = 0.8318)
-- **Independent Cascade (IC) model** for information diffusion simulation
-- **DW-Louvain** — a novel diffusion-weighted community detection approach
+| Algorithm | Modularity | Communities | Edges inside communities | Containment |
+| --- | --: | --: | --: | --: |
+| **Louvain** | **0.835** | 15 | 96.1% | 96.1% |
+| DW-Louvain (our idea) | 0.833 | 27 | 96.1% | 96.2% |
+| Fluid Communities | 0.813 | 15 | 93.1% | 93.2% |
+| Greedy Modularity | 0.777 | 13 | 96.1% | 96.0% |
+| Label Propagation | 0.737 | 44 | 97.8% | 98.3% |
 
-## 🚀 Quick Start
+*Modularity* compares the friendships inside groups with what chance would give. *Containment* is the share of friendships inside groups, counted only between people reached in one simulation.
 
-### 1. Install Dependencies
+**What we learned**
+
+- **The idea did not work here.** DW-Louvain runs many simulations, gives friendships a weight by how often both people are reached, and then runs Louvain. It does not beat plain Louvain. A likely reason: one simulation reaches about 70% of this dense network, so most weights are nearly equal.
+- **Containment is a weak measure on this network.** It is almost the same as the share of friendships inside groups, which is known without any simulation.
+
+## Run it
 
 ```bash
+git clone https://github.com/Deepanshu954/community_detection_showcase.git
 cd community_detection_showcase
 pip install -r requirements.txt
-```
-
-### 2. Download the Dataset
-
-Download `facebook_combined.txt` from one of these sources:
-- [SNAP Stanford](https://snap.stanford.edu/data/ego-Facebook.html)
-- [Kaggle](https://www.kaggle.com/datasets/pypiahmad/social-circles)
-
-Place it in the `data/` folder. (It may already be downloaded for you.)
-
-### 3. Run the Streamlit App
-
-```bash
 streamlit run app/main.py
 ```
 
-Open your browser to `http://localhost:8501`.
+The app starts with stored results. `python3 precompute.py` calculates all of them again in about two minutes.
 
-## 📱 Pages
+## Files
 
-| Page | Description |
-|------|-------------|
-| **Home** | Project overview and key metrics |
-| **Network Explorer** | Interactive network visualization with Pyvis |
-| **Community Detection** | Louvain algorithm with tunable resolution |
-| **Diffusion Simulator** | IC model simulation and spread analysis |
-| **DW-Louvain** | Diffusion-weighted community detection |
-| **Results Dashboard** | Summary figures and downloadable results |
+| Folder | Content |
+| --- | --- |
+| `src/` | The algorithms, the simulation (Independent Cascade model) and the measures |
+| `app/` | Streamlit pages: network, communities, simulation, DW-Louvain, results |
+| `data/` | The [Facebook dataset from SNAP](https://snap.stanford.edu/data/ego-Facebook.html) and the stored results |
+| `precompute.py` | Calculates the stored results |
 
-## 📊 Key Results
-
-| Metric | Value |
-|--------|-------|
-| Modularity Q | 0.8318 |
-| Communities | 12 |
-| Intra-community activations | 78% |
-| Diffusion speed ratio | 2.3× |
-| DW-Louvain projected Q | 0.89 |
-
-## 🛠️ Tech Stack
-
-- **Streamlit** — Web framework
-- **NetworkX** — Graph analysis
-- **python-louvain** — Community detection
-- **Pyvis** — Interactive graph visualization
-- **Plotly / Matplotlib** — Charts and figures
-- **scikit-learn** — NMI evaluation
-
-## 📚 Research Paper
-
-*Community Detection in Social Networks using Information Diffusion Models*  
-Harshit Singh Shakya, Manjeet Singh Jhakar, Deepanshu Chauhan  
-Bennett University, Semester VI, 2024-25
-
-## 📁 Project Structure
-
-```
-community_detection_showcase/
-├── app/                          ← Streamlit app
-│   ├── main.py
-│   ├── pages/
-│   │   ├── 1_Network_Explorer.py
-│   │   ├── 2_Community_Detection.py
-│   │   ├── 3_Diffusion_Simulator.py
-│   │   ├── 4_DW_Louvain.py
-│   │   └── 5_Results_Dashboard.py
-│   └── assets/
-│       └── style.css
-├── src/                          ← Shared Python modules
-│   ├── graph_utils.py
-│   ├── community_detection.py
-│   ├── diffusion.py
-│   ├── dw_louvain.py
-│   ├── visualize.py
-│   └── evaluate.py
-├── data/
-│   └── facebook_combined.txt
-├── notebooks/
-│   └── community_detection_colab.ipynb
-├── requirements.txt
-└── README.md
-```
+A course project at Bennett University by Harshit Singh Shakya, Manjeet Singh Jhakar and Deepanshu Chauhan.

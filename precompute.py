@@ -15,6 +15,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np
+import community as community_louvain
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -29,10 +30,11 @@ from src.diffusion import (
     simulate_ic, run_batch, analyze_spread, analyze_intra_inter,
     diffusion_speed_comparison,
 )
+from src.dw_louvain import run_dw_louvain
 from src.evaluate import compute_conductance, compute_diffusion_containment
 from src.visualize import (
     plot_degree_dist, plot_community_sizes, plot_diffusion_spread,
-    plot_intra_inter_pie, plot_algorithm_comparison, plot_results_dashboard,
+    plot_intra_inter_pie,
 )
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "precomputed")
@@ -64,13 +66,23 @@ def main():
         json.dump(stats, f, indent=2)
     print(f"  Stats: {stats}")
 
-    # ── Step 3: Run ALL 4 Community Detection Algorithms ────────────────
-    print("\nSTEP 3: Running 4 community detection algorithms...")
+    # ── Step 3: Run all 5 Community Detection Algorithms ────────────────
+    print("\nSTEP 3: Running 5 community detection algorithms...")
 
     def algo_callback(name):
         print(f"  Running {name}...")
 
     algo_results = run_all_algorithms(G, callback=algo_callback)
+
+    # DW-Louvain is measured like the others: modularity on the plain graph.
+    # Modularity on its own weights would not be comparable.
+    algo_callback("DW-Louvain")
+    dw_partition, _, _ = run_dw_louvain(G, N=200, p=0.1)
+    algo_results["DW-Louvain"] = {
+        "partition": dw_partition,
+        "Q": round(community_louvain.modularity(dw_partition, G), 4),
+        "n_communities": len(set(dw_partition.values())),
+    }
 
     # Save all algorithm results
     algo_summary = {}
@@ -78,6 +90,9 @@ def main():
         algo_summary[name] = {
             "Q": res["Q"],
             "n_communities": res["n_communities"],
+            # Share of all edges inside a community, without any diffusion.
+            # Containment only means something if it differs from this number.
+            "edges_inside": round(compute_diffusion_containment(G, res["partition"], set(G)), 4),
         }
         # Save partitions
         safe_name = name.lower().replace(" ", "_")
@@ -225,9 +240,6 @@ def main():
     fig5.tight_layout(pad=0.8)
     save_fig(fig5, "fig5_algorithm_comparison.png")
 
-    fig6 = plot_results_dashboard(runs=runs[:20])
-    save_fig(fig6, "fig6_results_dashboard.png")
-
     # ── Step 6: Network visualizations ──────────────────────────────────
     print("\nSTEP 6: Generating network visualizations...")
     import networkx as nx
@@ -295,10 +307,11 @@ def main():
     fig.tight_layout()
     save_fig(fig, "fig_network_diffusion.png")
 
-    # Side-by-side: 4 algorithms in 2x2 grid
-    fig, axes = plt.subplots(2, 2, figsize=(16, 14))
+    # Side by side
+    fig, axes = plt.subplots(2, 3, figsize=(22, 14))
+    axes[1][2].axis("off")
     for idx, (algo_name, res) in enumerate(algo_results.items()):
-        r, c = divmod(idx, 2)
+        r, c = divmod(idx, 3)
         ax = axes[r][c]
         colors = get_community_colors(res["partition"])
         node_c = [colors.get(n, "#999999") for n in G_sub.nodes()]
@@ -308,7 +321,7 @@ def main():
         ax.set_title(f"{algo_name}\nQ={res['Q']:.4f}, {res['n_communities']} communities",
                      fontsize=11, fontweight="bold")
         ax.axis("off")
-    fig.suptitle("Comparison of 4 Community Detection Algorithms",
+    fig.suptitle("Comparison of 5 Community Detection Algorithms",
                  fontsize=15, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig_all_algorithms_comparison.png")

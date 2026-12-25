@@ -15,20 +15,29 @@
   "algorithms": {
     "Louvain": {
       "Q": 0.8349,
-      "n_communities": 15
+      "n_communities": 15,
+      "edges_inside": 0.9613
     },
     "Label Propagation": {
       "Q": 0.7368,
-      "n_communities": 44
+      "n_communities": 44,
+      "edges_inside": 0.9783
     },
     "Greedy Modularity": {
       "Q": 0.7774,
-      "n_communities": 13
+      "n_communities": 13,
+      "edges_inside": 0.9614
     },
     "Fluid Communities": {
       "Q": 0.8127,
-      "n_communities": 15
+      "n_communities": 15,
+      "edges_inside": 0.9305
+    },
+    "DW-Louvain": {
+      "Q": 0.8329,
+      "n_communities": 27,
+      "edges_inside": 0.9614
     }
   },
-  "precompute_time_sec": 40.7
+  "precompute_time_sec": 93.2
 }

@@ -51,12 +51,12 @@ st.markdown("---")
 st.markdown(
     """
     <div class="info-callout">
-    <strong>Research Paper:</strong> This project explores community detection
+    <strong>Course project:</strong> This project explores community detection
     in social networks using information diffusion models. We apply the <em>Louvain algorithm</em>
     to the <strong>Facebook Social Circles</strong> dataset (~4,039 nodes, ~88,000 edges) and
     analyze how information propagates within and across detected communities using the
-    <strong>Independent Cascade (IC)</strong> model. We further propose <strong>DW-Louvain</strong>,
-    a diffusion-weighted variant that leverages diffusion patterns to improve community quality.
+    <strong>Independent Cascade (IC)</strong> model. We also test <strong>DW-Louvain</strong>,
+    a variant that gives edges a weight from the diffusion simulations. On this dataset it does not beat plain Louvain.
     </div>
     """,
     unsafe_allow_html=True,

@@ -7,6 +7,7 @@ import networkx as nx
 import community as community_louvain
 import pandas as pd
 import numpy as np
+import matplotlib
 import matplotlib.cm as cm
 import matplotlib.colors as mcolors
 
@@ -153,7 +154,7 @@ def community_stats(G: nx.Graph, partition: dict) -> pd.DataFrame:
 def get_community_colors(partition: dict) -> dict:
     """Assign a hex color to each node based on its community using tab20."""
     n_communities = len(set(partition.values()))
-    cmap = cm.get_cmap("tab20", max(n_communities, 20))
+    cmap = matplotlib.colormaps["tab20"].resampled(max(n_communities, 20))
     node_colors = {}
     for node, comm_id in partition.items():
         rgba = cmap(comm_id % 20)

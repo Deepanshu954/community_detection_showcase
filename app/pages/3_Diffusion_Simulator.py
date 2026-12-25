@@ -157,8 +157,9 @@ with right:
     st.markdown(
         f"""
         <div class="info-callout">
-        <strong>💡 Key Finding:</strong> Intra-community spread is
-        <strong>{data['speed']['speed_ratio']}×</strong> faster than inter-community spread.
+        <strong>💡 What this shows:</strong> Nodes in the start node's own community are reached
+        <strong>{data['speed']['speed_ratio']}×</strong> sooner than nodes in other communities.
+        That is expected, because they are also closer to it in the network.
         <br><br>
         Avg intra steps: <strong>{data['speed']['avg_intra_steps']}</strong> |
         Avg inter steps: <strong>{data['speed']['avg_inter_steps']}</strong>

@@ -86,7 +86,7 @@ if algo_comp:
     st.markdown("---")
 
 # ── All Paper Figures (2x3 grid) ───────────────────────────────────────
-st.markdown("### 📈 Paper Figures (Reproduced)")
+st.markdown("### 📈 Figures")
 
 figures = [
     ("Figure 1: Degree Distribution", "fig1_degree_dist.png",
@@ -98,9 +98,7 @@ figures = [
     ("Figure 4: Intra vs Inter", "fig4_intra_inter_pie.png",
      "Proportion of intra vs inter-community activations"),
     ("Figure 5: Algorithm Comparison", "fig5_algorithm_comparison.png",
-     "Modularity, Containment, and Intra% across 4 algorithms"),
-    ("Figure 6: Results Dashboard", "fig6_results_dashboard.png",
-     "Three-panel summary dashboard"),
+     "Modularity, Containment, and Intra% for 5 algorithms"),
 ]
 
 row1 = st.columns(3)
@@ -124,13 +122,13 @@ for i, (title, filename, caption) in enumerate(figures):
 
 st.markdown("---")
 
-# ── 4-Algorithm Network Comparison ─────────────────────────────────────
+# ── Network Comparison ─────────────────────────────────────
 st.markdown("### 🌐 Network Visualizations")
 
 composite = PRECOMP / "fig_all_algorithms_comparison.png"
 if composite.exists():
     st.image(str(composite),
-             caption="4 Community Detection Algorithms — Side-by-Side Comparison",
+             caption="5 Community Detection Algorithms — Side-by-Side Comparison",
              use_container_width=True)
 
 net_col1, net_col2 = st.columns(2)
